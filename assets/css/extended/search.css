@@ -1,0 +1,29 @@
+/* 搜索页状态提示（加载中 / 无结果 / 错误） */
+.search-status {
+    display: none;
+    margin: 0;
+    padding: 10px 15px;
+    font-size: .95em;
+    color: var(--secondary);
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.search-status.is-visible {
+    display: block;
+}
+
+.search-status.is-error {
+    color: var(--primary);
+    border-color: var(--tertiary);
+}
+
+#searchInput:disabled {
+    opacity: .6;
+}
+
+/* 无结果时收紧结果列表间距 */
+#searchResults:empty {
+    margin: 0;
+}

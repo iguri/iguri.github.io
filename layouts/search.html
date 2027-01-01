@@ -20,10 +20,11 @@
     {{- end }}
 </header>
 
-<div id="searchbox">
-    <input id="searchInput" autofocus placeholder="{{ .Params.placeholder | default (printf "%s ↵" .Title) }}"
+<div id="searchbox" class="searchbox">
+    <input id="searchInput" disabled autofocus placeholder="{{ .Params.placeholder | default (printf "%s ↵" .Title) }}"
         aria-label="search" type="search" autocomplete="off" maxlength="64">
-    <ul id="searchResults" aria-label="search results"></ul>
+    <ul id="searchResults" class="searchResults" aria-label="search results"></ul>
+    <div id="searchStatus" class="search-status" role="status" aria-live="polite"></div>
 </div>
 
 <!--搜索页添加tag标签-->

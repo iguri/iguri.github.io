@@ -140,9 +140,11 @@ shareButtons = [
   isCaseSensitive = false
   shouldSort = true
   location = 0
-  distance = 1000
-  threshold = 0.4
-  minMatchCharLength = 2
+  distance = 100
+  threshold = 0.35
+  minMatchCharLength = 1
+  ignoreLocation = true
+  limit = 30
   keys = [ "title", "permalink", "summary", "content" ]
 
 [[languages.zh.menu.main]]
@@ -160,8 +162,8 @@ weight = 30
 [[languages.zh.menu.main]]
 identifier = "ech0"
 name = "随笔"
-# 对应 content/page/ech0/index.md（layout = "ech0" → layouts/ech0.html）
-url = "/ech0"
+# 对应 content/page/essay/index.md（layout = "ech0" → layouts/ech0.html）
+url = "/essay"
 weight = 35
 
 [[languages.zh.menu.main]]
