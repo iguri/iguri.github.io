@@ -1,6 +1,19 @@
+/* ==========================================================================
+   评论区样式（配套 layouts/_partials/comments.html + static/js/comments.js）
+   Twikoo 容器、弹幕/表情面板与 Element UI 输入框的深色适配。
+   ========================================================================== */
 .tk-content a {
-  color: #eeecaa; /*默认模式超链接配色*/
-  font-weight: 600; 
+  /* 跟随主题前景色 + 下划线，深浅色模式都可读（旧版写死 #eeecaa 在亮色下几乎看不清） */
+  color: var(--content);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  font-weight: 600;
+}
+
+/* comments.html 里的副标题（原为内联 style） */
+.tc-subtitle {
+  text-align: center;
+  opacity: 0.5;
 }
 
 /* 隐藏头像 */

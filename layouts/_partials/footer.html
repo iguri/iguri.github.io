@@ -1,18 +1,18 @@
 {{- if not (.Param "hideFooter") }}
 {{- /*
     ====================================================================
-    【站点自定义覆盖 partial，非主题文件】（美化排查 2026-11-06 第4项）
-    来源：themes/PaperMod/layouts/_partials/footer.html（v8.0-152）
-    本文件此前已因 回顶按钮/滚动脚本 覆盖过主题版本。
-    本次改动仅在 Copyright 渲染处：
-      原实现把 site.Copyright 整串直出（三个备案号 + </br> + ©行），
-      在移动端 12px 下折行成参差的 4~5 行。现按 </br> 与 " | " 把
-      Copyright 拆成 备案项 ×3 与 ©行 ×1，连同 Powered by 一起放进
-      .footer-parts 容器；排版规则在 assets/css/extended/footer-mobile.css：
-      桌面端保持主题原样的"一行流"，≤600px 切换为两栏小字网格。
-      config.toml 的 Copyright 字符串不需要改动，RSS 等消费方不受影响。
-      若 Copyright 不含 </br>（自定义站点复用时），退化为原整串渲染。
-    主题升级时以主题版为基准 diff，保留本注释。
+    【站点自定义覆盖 partial，非主题文件】
+    来源：themes/PaperMod/layouts/_partials/footer.html
+    覆盖原因：
+      1. Copyright 渲染：把 site.Copyright 按 </br> 与 " | " 拆成
+         备案项 ×3 与 ©行 ×1，放入 .footer-parts 容器，配合
+         assets/css/extended/footer-mobile.css 做窄屏两栏排版。
+      2. 脚本已全部抽出到 static/js/site-footer.js（菜单滚动记忆、
+         锚点平滑滚动、回到顶部、主题切换、代码复制、正文灯箱），
+         本文件只负责输出 <script> 标签并通过 data-* 传文案与开关。
+      3. 已同步主题新版修复：目标锚点不存在时直接返回（不 preventDefault、
+         不抛空指针），见 site-footer.js 第 2 节。
+    主题升级时以主题版为基准 diff，保留本注释与 .footer-parts 结构。
     ====================================================================
 */ -}}
 {{- $cr := site.Copyright }}
@@ -46,7 +46,6 @@
         - If you choose to remove it, please consider adding a link to the PaperMod GitHub repository somewhere on your site to give credit to the project and its contributors.
         - Support us by sponsoring the project on GitHub Sponsors: https://github.com/sponsors/adityatelange
     */}}
-    
     <span>
         Powered by
         <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
@@ -68,203 +67,9 @@
 
 {{- partial "extend_footer.html" . }}
 
-<script>
-    let menu = document.getElementById('menu');
-    if (menu) {
-        // Set the scroll position
-        const scrollPosition = localStorage.getItem("menu-scroll-position");
-        if (scrollPosition) {
-            menu.scrollLeft = parseInt(scrollPosition, 10);
-        }
-        
-        // Save once scrolling settles, not on every event
-        let menuScrollTimeout;
-        menu.addEventListener("scroll", function () {
-            clearTimeout(menuScrollTimeout);
-            menuScrollTimeout = setTimeout(function () {
-                localStorage.setItem("menu-scroll-position", menu.scrollLeft);
-            }, 150);
-        }, { passive: true });
-    }
-
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener("click", function (e) {
-            e.preventDefault();
-            var id = this.getAttribute("href").substr(1);
-            const target = document.querySelector(`[id='${decodeURIComponent(id)}']`);
-            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                target.scrollIntoView({
-                    behavior: "smooth"
-                });
-            } else {
-                target.scrollIntoView();
-            }
-            // Move keyboard focus to the target like native anchor navigation,
-            // so the next Tab continues from there instead of from this link
-            if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) {
-                target.setAttribute("tabindex", "-1");
-            }
-            target.focus({ preventScroll: true });
-            if (id === "top") {
-                history.replaceState(null, null, " ");
-            } else {
-                history.pushState(null, null, `#${id}`);
-            }
-        });
-    });
-
-</script>
-
-{{- if (not site.Params.disableScrollToTop) }}
-<script>
-    var toplink = document.getElementById("top-link");
-    var scrollTicking = false;
-    // At most one check per frame
-    window.addEventListener("scroll", function () {
-        if (scrollTicking) {
-            return;
-        }
-        scrollTicking = true;
-        requestAnimationFrame(function () {
-            const scrollThreshold = window.innerHeight;
-            const shown = document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold;
-            toplink.classList.toggle("hidden", !shown);
-            scrollTicking = false;
-        });
-    }, { passive: true });
-
-</script>
-{{- end }}
-
-{{- if (not site.Params.disableThemeToggle) }}
-<script>
-( function () {
-    var btn = document.getElementById( "theme-toggle" );
-    if ( ! btn ) return;
-
-    var root = document.documentElement;
-    var DURATION = 800; /* ms，与 CSS 里 ::view-transition-new(root) 的动画时长保持一致 */
-
-    function currentTheme() {
-        return root.dataset.theme === "dark" ? "dark" : "light";
-    }
-
-    function syncPressed() {
-        btn.setAttribute( "aria-pressed", currentTheme() === "dark" ? "true" : "false" );
-    }
-
-    /* 把按钮中心换算成视口坐标，供 clip-path circle() 的圆心使用 */
-    function originFromButton() {
-        var r = btn.getBoundingClientRect();
-        return {
-            x: r.left + r.width / 2,
-            y: r.top + r.height / 2
-        };
-    }
-
-    /* 覆盖全屏所需半径：圆心到最远角的距离 */
-    function radiusToCover( cx, cy ) {
-        var dx = Math.max( cx, window.innerWidth - cx );
-        var dy = Math.max( cy, window.innerHeight - cy );
-        return Math.hypot( dx, dy );
-    }
-
-    /* 不支持 View Transitions 或开启了"减少动态效果"时，退化为直接切换 */
-    function applyTheme( next ) {
-        root.dataset.theme = next;
-        try { localStorage.setItem( "pref-theme", next ); } catch ( e ) {}
-        syncPressed();
-        /* 页面内有 mermaid 图时，按新主题重绘，否则深色下会留下浅色配色的图 */
-        if ( typeof window.__mermaidRedraw === "function" ) {
-            window.__mermaidRedraw();
-        }
-    }
-
-    btn.addEventListener( "click", function () {
-        var next = currentTheme() === "dark" ? "light" : "dark";
-
-        var reduce = window.matchMedia( "(prefers-reduced-motion: reduce)" ).matches;
-        if ( reduce || typeof document.startViewTransition !== "function" ) {
-            applyTheme( next );
-            return;
-        }
-
-        var origin = originFromButton();
-        var r = radiusToCover( origin.x, origin.y );
-
-        /* 动画期间把圆心与半径暴露给 CSS 变量 */
-        root.style.setProperty( "--vt-x", origin.x + "px" );
-        root.style.setProperty( "--vt-y", origin.y + "px" );
-        root.style.setProperty( "--vt-r", r + "px" );
-        root.style.setProperty( "--vt-duration", DURATION + "ms" );
-
-        var transition = document.startViewTransition( function () {
-            applyTheme( next );
-        } );
-
-        transition.finished.finally( function () {
-            /* 清理，避免后续其它 view-transition 复用旧变量 */
-            root.style.removeProperty( "--vt-x" );
-            root.style.removeProperty( "--vt-y" );
-            root.style.removeProperty( "--vt-r" );
-            root.style.removeProperty( "--vt-duration" );
-        } );
-    } );
-
-    /* 首次进入页面时同步 aria 状态；系统主题变化时也保持同步 */
-    syncPressed();
-    window.matchMedia( "(prefers-color-scheme: dark)" ).addEventListener( "change", syncPressed );
-} )();
-
-</script>
-{{- end }}
-
-{{- if (and (eq .Kind "page") (ne .Layout "archives") (ne .Layout "search") (.Param "ShowCodeCopyButtons")) }}
-<script>
-    document.querySelectorAll('pre > code').forEach((codeblock) => {
-        const container = codeblock.parentNode.parentNode;
-
-        const copybutton = document.createElement('button');
-        copybutton.classList.add('copy-code');
-        copybutton.innerHTML = '{{- i18n "code_copy" | default "copy" }}';
-
-        function copyingDone() {
-            copybutton.innerHTML = '{{- i18n "code_copied" | default "copied!" }}';
-            setTimeout(() => {
-                copybutton.innerHTML = '{{- i18n "code_copy" | default "copy" }}';
-            }, 2000);
-        }
-
-        copybutton.addEventListener('click', (cb) => {
-            if ('clipboard' in navigator) {
-                navigator.clipboard.writeText(codeblock.textContent);
-                copyingDone();
-                return;
-            }
-
-            const range = document.createRange();
-            range.selectNodeContents(codeblock);
-            const selection = window.getSelection();
-            selection.removeAllRanges();
-            selection.addRange(range);
-            try {
-                document.execCommand('copy');
-                copyingDone();
-            } catch (e) { };
-            selection.removeRange(range);
-        });
-
-        if (container.classList.contains("highlight")) {
-            container.appendChild(copybutton);
-        } else if (container.parentNode.firstChild == container) {
-            // td containing LineNos
-        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
-            // table containing LineNos and code
-            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
-        } else {
-            // code blocks not having highlight as parent class
-            codeblock.parentNode.appendChild(copybutton);
-        }
-    });
-</script>
-{{- end }}
+{{- /* 全部页脚交互逻辑见 static/js/site-footer.js（带详细注释） */ -}}
+{{- $canCopyCode := and (eq .Kind "page") (ne .Layout "archives") (ne .Layout "search") (.Param "ShowCodeCopyButtons") }}
+<script src="{{ "js/site-footer.js" | relURL }}" defer
+    data-copy-code="{{ if $canCopyCode }}1{{ else }}0{{ end }}"
+    data-copy-label="{{ i18n "code_copy" | default "copy" }}"
+    data-copied-label="{{ i18n "code_copied" | default "copied!" }}"></script>

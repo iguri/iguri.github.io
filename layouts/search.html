@@ -1,3 +1,15 @@
+{{- /*
+    ====================================================================
+    【站点自定义覆盖模板，非主题文件】搜索页
+    --------------------------------------------------------------------
+    来源基准：themes/PaperMod/layouts/search.html（v0.174）
+    相对主题版的改动：
+      1. 搜索页额外展示标签云（.search-tags，样式在 search.css，原来写死内联 style）
+      2. 输入框保持 autofocus（主题脚本也会 focus，这里保证首屏自动聚焦）
+    注意：搜索逻辑已改用主题新版 assets/js/fastsearch.js（不再依赖 Fuse），
+    主题新版搜索框不再有 #searchStatus 状态栏，故删除了该空节点与对应样式。
+    ====================================================================
+*/ -}}
 {{- define "main" }}
 
 <header class="page-header">
@@ -24,15 +36,13 @@
     <input id="searchInput" disabled autofocus placeholder="{{ .Params.placeholder | default (printf "%s ↵" .Title) }}"
         aria-label="search" type="search" autocomplete="off" maxlength="64">
     <ul id="searchResults" class="searchResults" aria-label="search results"></ul>
-    <div id="searchStatus" class="search-status" role="status" aria-live="polite"></div>
 </div>
 
-<!--搜索页添加tag标签-->
+{{- /* 搜索页标签云：按标签名排序展示全站标签 */ -}}
 {{- if not (.Param "hideTags") }}
 {{- $taxonomies := .Site.Taxonomies.tags }}
 {{- if gt (len $taxonomies) 0 }}
-
-<ul class="terms-tags" style="text-align: center; font-size: 0.7em; opacity: 0.7;">
+<ul class="terms-tags search-tags">
     {{- range $name, $value := $taxonomies }}
     {{- $count := .Count }}
     {{- with site.GetPage (printf "/tags/%s" $name) }}
@@ -44,4 +54,4 @@
 </ul>
 {{- end }}
 {{- end }}
-{{- end }}{{/* end main */}}
+{{- end }}{{/* end main */ -}}

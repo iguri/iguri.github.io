@@ -7,7 +7,8 @@
      - layouts/taxonomy.html（覆盖版）：/categories/ 总览页词条
      - layouts/categories/term.html（Page path 定向）：各分类列表页 H1
    尺寸用 1em 跟随宿主字号；vertical-align 微调与中文基线对齐。
-   只给分类用——/tags/ 页 111 词条不加（taxonomy.html 里按 $type 区分）。
+   只给分类用——/tags/ 页所有标签词条不加（taxonomy.html 里按 $type 区分）。
+   注：分类图标分支在 layouts/_partials/category-icon.html；新增分类需同步补图标。
    =================================================================== */
 
 .cat-icon {

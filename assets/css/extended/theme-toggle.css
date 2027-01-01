@@ -66,12 +66,9 @@
     bottom: calc(var(--corner-bottom) + (var(--corner-size) + var(--corner-gap)) * 2);
 }
 
-/* 窄屏时三个按钮整体下移，避免和正文重叠 */
-@media screen and (max-width: 900px) {
-    :root {
-        --corner-bottom: 4rem;
-    }
-}
+/* 说明：旧版此处有一条 @media (max-width:900px) { --corner-bottom:4rem }
+   的空操作（与根值相同），已删除。三颗按钮统一由上方 --corner-* 变量推导，
+   如需窄屏单独偏移，直接改这里的变量并同步下方 #top-link 注释。 */
 
 /* ------------------------------------------------------------------
    2. 太阳 / 月亮图标：旋转 + 缩放互换
@@ -229,9 +226,8 @@ body > .main {
    .profile flex:1）。此处不再重复声明。 */
 
 /* 回到顶部按钮：bottom 跟随 --corner-bottom 变量。
-   主题写死 bottom:4rem，而窄屏下 --corner-bottom 改为 5.5rem，
-   导致 top 按钮与主题切换按钮间距变成 38px（宽屏为 14px）。
-   统一由变量推导后，三颗按钮在任何视口都等距 14px。
+   主题写死 bottom:4rem；这里统一由 --corner-* 推导后，三颗按钮
+   （评论区 / 主题切换 / 回到顶部）在任何视口都等距 --corner-gap。
    注意用 #top-link 而不是 .top-link：评论区按钮也带 .top-link 类，
    它的位置由上面 .bottom-comment 的 calc 推导，不能被这条覆盖 */
 #top-link {

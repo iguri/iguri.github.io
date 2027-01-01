@@ -1,0 +1,25 @@
+/* ==========================================================================
+   分享栏样式（配套 layouts/_partials/share_icons.html + static/js/share.js）
+   --------------------------------------------------------------------------
+   - 图标统一由 layouts/_partials/svg.html 输出（currentColor 单色），这里只控尺寸
+   - 复制链接按钮用 <button>，重置按钮默认外观，使其与相邻 <a> 图标对齐
+   ========================================================================== */
+.share-buttons svg {
+  width: 25px;
+  height: 25px;
+}
+
+.share-buttons .share-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--secondary);
+  cursor: pointer;
+}
+
+.share-buttons .share-copy:hover {
+  color: var(--primary);
+}

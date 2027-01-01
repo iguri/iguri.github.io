@@ -1,6 +1,11 @@
+/* ==========================================================================
+   友链卡片样式（配套 layouts/_shortcodes/friend.html）
+   用于 /about/ 等页面的 {{< friend >}} 短代码。
+   2027-01 清理：移除已无意义的 -moz/-ms/-o 旧前缀与重复 transition 声明。
+   ========================================================================== */
 .friendurl {
   text-decoration: none !important;
-  color: black;
+  color: var(--primary);
   box-shadow: none !important;
 }
 
@@ -20,26 +25,17 @@
   display: flex;
   border-radius: 5px;
   background: none;
-
-  -webkit-transition: all ease-out 0.3s;
-  -moz-transition: all ease-out 0.3s;
-  -o-transition: all ease-out 0.3s;
   transition: all ease-out 0.3s;
 }
 
 .frienddiv:hover {
   background: var(--code-bg);
-  transition: transform 0.3s;
-
-  -moz-transform: scale(1.2);
-  -ms-transform: scale(1.2);
-  -o-transform: scale(1.2);
   transform: scale(1.1);
 }
 
 .frienddivleft {
   width: 92px;
-  float: left;
+  flex: none;
   margin-right: -5px;
 }
 

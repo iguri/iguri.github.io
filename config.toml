@@ -136,16 +136,14 @@ shareButtons = [
   Text = "Edit"
   appendFilePath = true
 
-  [params.fuseOpts]
-  isCaseSensitive = false
-  shouldSort = true
-  location = 0
-  distance = 100
-  threshold = 0.35
-  minMatchCharLength = 1
-  ignoreLocation = true
-  limit = 30
-  keys = [ "title", "permalink", "summary", "content" ]
+  # 搜索配置（适配主题 v0.174 自研检索，不再依赖 Fuse；旧 fuseOpts 的 threshold/distance 等已无效）
+  # fields 可选内置字段 title/content/summary/description/permalink，或 front matter 字段如 tags；
+  # 不再把 permalink 放进检索字段（否则搜 "blog" 之类会命中全部文章，纯噪声）。
+  [params.search]
+  fields = [ "title", "summary", "content" ]
+  limit = 30            # 最多返回条数，0 = 不限
+  caseSensitive = false
+  fuzzy = true          # 允许标题/标签词的拼写容错匹配
 
 [[languages.zh.menu.main]]
 identifier = "search"

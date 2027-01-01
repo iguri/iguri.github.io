@@ -117,8 +117,7 @@
   margin: 0 0 0.6rem;
 }
 
-.ech0-body p:last-child,
-.ech0-body .md-content p:last-child {
+.ech0-body p:last-child {
   margin-bottom: 0;
 }
 
@@ -463,8 +462,8 @@
   border-color: rgb(0 0 0 / 35%);
 }
 
-/* 时间显示 */
-.ech0-time {
+/* 音视频控制条里的时长显示（类名与卡片头部时间 .ech0-time 区分，避免样式互相覆盖） */
+.ech0-duration {
   flex: none;
   font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
@@ -472,7 +471,7 @@
   white-space: nowrap;
 }
 
-.ech0-player--video .ech0-time {
+.ech0-player--video .ech0-duration {
   color: rgb(255 255 255 / 88%);
 }
 

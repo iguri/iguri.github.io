@@ -1,28 +1,38 @@
-/* toc放侧边 */
+/* ==========================================================================
+   侧边目录（TOC）样式
+   --------------------------------------------------------------------------
+   配套文件：layouts/_partials/toc.html（结构）、static/js/toc.js（右侧悬浮判定 + 滚动高亮）
+   维护注意（2027-01 修复）：
+     1. 站点自有变量统一命名 --article-width / --toc-width / --toc-gap，
+        不再覆盖主题的 --gap。原因：extended 样式拼在主题 core（含 zmedia.css）之后，
+        旧版在 :root 重写 --gap:16px 会把主题全站 24px 间距改掉，并让移动端
+        @media 里的 --gap:14px 永久失效。
+     2. 高亮类 .active 只作用于 .toc 内部。旧版裸 `.active { font-size:130% ... }`
+        会连带命中主题导航 `.menu .active` 与 MBTI `.mbti-item.active`，
+        导致当前菜单/维度条字号放大且多一条下划线。
+   ========================================================================== */
 :root {
-    --article-width: 600px;
-    --toc-width: 268px;
-    --gap: 16px;
+    --article-width: 600px; /* 正文列宽：与主题 --main-width 无关，仅用于目录定位计算 */
+    --toc-width: 268px;     /* 侧边目录宽度 */
+    --toc-gap: 16px;        /* 目录与正文的间距（独立变量，勿改回 --gap） */
 }
 
 .toc-container {
     margin: 10px 0 0 0;
 }
 
+/* 宽屏时目录浮到正文右侧（由 toc.js 的 checkPosition 按可用宽度切换 .wide） */
 .toc-container.wide {
     position: absolute;
     height: 100%;
-    /*border-right: 1px solid var(--border);*/
-    right: calc((var(--toc-width) + var(--gap)) * -0.92);
-    top: calc(var(--gap) * 10);
+    right: calc((var(--toc-width) + var(--toc-gap)) * -0.92);
+    top: calc(var(--toc-gap) * 10);
     width: var(--toc-width);
 }
 
 .wide .toc {
     position: sticky;
-    top: var(--gap);
-    /*top: 0;*/
-    /*top: 15px;*/
+    top: var(--toc-gap);
     border: unset;
     background: unset;
     border-radius: unset;
@@ -47,17 +57,15 @@
     margin: 0;
 }
 
-.active {
+/* 当前阅读章节高亮：仅限目录内部，避免污染主题 .menu .active / .mbti-item.active */
+.toc .active {
     font-size: 130%;
-    /*font-weight: 600;*/
-    border-bottom: 1.5px solid transparent;
-    border-bottom-color: var(--secondary);
+    border-bottom: 1.5px solid var(--secondary);
     font-weight: 600;
 }
 
-.dark .active {
+.dark .toc .active {
     color: var(--content);
-    font-weight: 600;
 }
 
 .toc ul {
@@ -68,7 +76,6 @@
     margin: 0 0 0 20px;
     padding: 0 15px 15px 20px;
     font-size: 14px;
-
     max-height: 83vh;
     overflow-y: auto;
 }
@@ -80,14 +87,13 @@
 }
 
 .toc li ul {
-    margin-inline-start: calc(var(--gap) * 0.5);
+    margin-inline-start: calc(var(--toc-gap) * 0.5);
     list-style-type: none;
 }
 
 .toc li {
     list-style: none;
     font-size: 0.90rem;
-    /*padding-bottom: 5px;*/
     padding: 5px 0 0 0;
 }
 

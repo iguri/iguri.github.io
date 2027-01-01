@@ -81,8 +81,6 @@
      data-api="{{ $base }}"
      data-page-size="{{ $pageSize }}"
      data-total="{{ $total }}"
-     data-page="1"
-     data-title="随笔"
      data-nickname="{{ $nickFallback }}"
      data-avatar="{{ $avatarURL }}">
 
@@ -269,16 +267,12 @@
   </p>
 </div>
 
-{{- /* 分页按钮：只有总数多于第一页时才显示 */ -}}
-{{- if gt $total $pageSize }}
-<div class="ech0-more-wrap">
+{{- /* 分页按钮：只有总数多于第一页时才显示。
+       容器始终输出且 id 固定（ech0.js 通过 #ech0-more-wrap 控制显隐）：
+       旧版 total > pageSize 分支漏了 id，导致 JS 取到 null、加载后按钮卡在「加载中…」。 */ -}}
+<div class="ech0-more-wrap" id="ech0-more-wrap"{{ if le $total $pageSize }} hidden{{ end }}>
   <button type="button" id="ech0-more" class="ech0-more">加载更多</button>
 </div>
-{{- else }}
-<div class="ech0-more-wrap" id="ech0-more-wrap" hidden>
-  <button type="button" id="ech0-more" class="ech0-more">加载更多</button>
-</div>
-{{- end }}
 
 {{- /* 无 JS 兜底：给一个直达 ech0 的入口，避免读者以为页面坏了 */ -}}
 <noscript>
@@ -289,6 +283,6 @@
 </noscript>
 
 {{- /* 交互脚本：只在有本页时加载，defer 不阻塞渲染 */ -}}
-<script src="/js/ech0.js" defer></script>
+<script src="{{ "js/ech0.js" | relURL }}" defer></script>
 
 {{- end }}{{/* end main */}}

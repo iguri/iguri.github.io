@@ -22,41 +22,37 @@
                 <img src="{{- site.Params.label.icon | absURL -}}" alt=""
                     height="{{- site.Params.label.iconHeight | default "30" -}}">
                 {{- end -}}
-                {{- else if hasPrefix site.Params.label.iconSVG "<svg" }}
-                    {{ site.Params.label.iconSVG | safeHTML }}
                 {{- end -}}
+                {{- /* 旧版 label.iconSVG 分支已删除：该键未被主题使用且 config 中未配置 */}}
                 {{- $label_text -}}
             </a>
             {{- end }}
 
-            {{- $lsenabled := (or (not site.Params.disableThemeToggle) (and (not site.Params.disableLangToggle) (hugo.IsMultilingual))) }}
-            {{- if $lsenabled }}
+            {{- /* 语言切换菜单：只有多语言且存在译文时才输出 .logo-switches 容器。
+                   主题切换按钮已移到下方 .corner-actions，故不再需要空容器占位。 */ -}}
+            {{- if and (not site.Params.disableLangToggle) (hugo.IsMultilingual) }}
+            {{- $lang := .Lang }}
+            {{- with site.Home.Translations }}
             <div class="logo-switches">
-                
-                {{- if (not site.Params.disableLangToggle) }}
-                    {{- $lang := .Lang}}
-                    {{- with site.Home.Translations }}
-                    {{- $separator := or $label_text (not site.Params.disableThemeToggle)}}
-                    {{- if $separator }}<span class="nav-sep">|</span>{{ end }}
-                    <ul class="lang-menu">
-                        {{- range . -}}
-                        {{- if ne $lang .Lang }}
-                        <li>
-                            <a href="{{- .Permalink -}}" title="{{ .Language.Params.languageAltTitle | default (.Language.Label | emojify) | default (.Lang | title) }}"
-                                aria-label="{{ .Language.Label | default (.Lang | title) }}">
-                                {{- if (and site.Params.displayFullLangName (.Language.Label)) }}
-                                {{- .Language.Label | emojify -}}
-                                {{- else }}
-                                {{- .Lang | title -}}
-                                {{- end -}}
-                            </a>
-                        </li>
-                        {{- end -}}
-                        {{- end}}
-                    </ul>
+                <span class="nav-sep">|</span>
+                <ul class="lang-menu">
+                    {{- range . -}}
+                    {{- if ne $lang .Lang }}
+                    <li>
+                        <a href="{{- .Permalink -}}" title="{{ .Language.Params.languageAltTitle | default (.Language.Label | emojify) | default (.Lang | title) }}"
+                            aria-label="{{ .Language.Label | default (.Lang | title) }}">
+                            {{- if (and site.Params.displayFullLangName (.Language.Label)) }}
+                            {{- .Language.Label | emojify -}}
+                            {{- else }}
+                            {{- .Lang | title -}}
+                            {{- end -}}
+                        </a>
+                    </li>
+                    {{- end -}}
                     {{- end }}
-                {{- end }}
+                </ul>
             </div>
+            {{- end }}
             {{- end }}
         </div>
         {{- $page_url:= .Permalink | absLangURL }}

@@ -1,29 +1,22 @@
-/* 搜索页状态提示（加载中 / 无结果 / 错误） */
-.search-status {
-    display: none;
-    margin: 0;
-    padding: 10px 15px;
-    font-size: .95em;
-    color: var(--secondary);
-    background: var(--code-bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+/* ==========================================================================
+   搜索页样式（配套 layouts/search.html）
+   --------------------------------------------------------------------------
+   搜索逻辑已改用主题新版 assets/js/fastsearch.js；旧版站点覆盖的
+   fastsearch.js 与 #searchStatus 状态栏已删除（新版无该节点），
+   这里只保留搜索页标签云与输入框禁用态。
+   ========================================================================== */
+.search-tags {
+  text-align: center;
+  font-size: 0.7em;
+  opacity: 0.7;
 }
 
-.search-status.is-visible {
-    display: block;
-}
-
-.search-status.is-error {
-    color: var(--primary);
-    border-color: var(--tertiary);
-}
-
+/* 索引加载完成前输入框为 disabled */
 #searchInput:disabled {
-    opacity: .6;
+  opacity: 0.6;
 }
 
 /* 无结果时收紧结果列表间距 */
 #searchResults:empty {
-    margin: 0;
+  margin: 0;
 }

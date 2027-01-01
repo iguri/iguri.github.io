@@ -15,7 +15,7 @@
       {{- $leftPos := $t.pct -}}
       {{- if eq $t.side "left" }}{{ $leftPos = sub 100 $t.pct }}{{ end -}}
       {{- $img := printf "mbti/16personalities_trait_%s.svg" $t.key | relURL -}}
-      <div class="mbti-item{{ if eq $i 0 }} active{{ end }}" data-color="c-{{ $t.color }}" data-cat="{{ $t.cat }}" data-label="{{ printf "%v%% %s" $t.pct $t.name }}" data-score-color="{{ $t.score_color }}" data-img="{{ $img }}" data-desc="{{ $t.desc }}">
+      <div class="mbti-item{{ if eq $i 0 }} active{{ end }}" data-cat="{{ $t.cat }}" data-label="{{ printf "%v%% %s" $t.pct $t.name }}" data-score-color="{{ $t.score_color }}" data-img="{{ $img }}" data-desc="{{ $t.desc }}">
         <div class="mbti-track c-{{ $t.color }}">
           <div class="mbti-bar">
             <div class="mbti-dot c-{{ $t.color }}" style="left:{{ $leftPos }}%">

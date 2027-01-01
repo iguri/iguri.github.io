@@ -1,9 +1,11 @@
 {{- /* Footer custom content area start */ -}}
 {{- /*     Insert any custom code (web-analytics, resources, etc.) here */ -}}
 {{- /* Footer custom content area end */ -}}
+{{- /*
+    图片灯箱库 view-image.js：全站统一在此以 defer 加载一次。
+    初始化逻辑已整合进 static/js/site-footer.js 第 6 节（由 footer.html 延迟脚本调用），
+    排除 .ech0-body（随笔卡片自带灯箱），相册页由 static/js/photos.js 单独初始化。
+    注意：footer.html 里 site-footer.js 的 <script> 在本 partial 之后输出，
+    defer 脚本按文档顺序执行，因此执行到 site-footer.js 时 ViewImage 已就绪。
+*/ -}}
 <script src="//cdn.grer.cn/js/view-image.js" defer></script>
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    window.ViewImage && ViewImage.init('.post-content img');
-  });
-</script>

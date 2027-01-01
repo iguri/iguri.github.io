@@ -449,11 +449,14 @@
       return;
     }
 
-    // —— 按 parent_id 分组：一级评论 + 它们的回复 ——
-    var tops = [], repliesMap = {};
+    // —— 按 parent_id 建树：一级评论 + 所有层级回复（递归渲染）——
+    // 旧版只渲染 top 的直接回复，回复的回复（parent_id 指向一条回复）会被静默丢弃；
+    // 找不到父级的孤儿评论按一级评论处理，避免丢失。
+    var childrenMap = {}, idSet = {}, tops = [];
+    comments.forEach(function (c) { idSet[c.id] = true; });
     comments.forEach(function (c) {
-      if (c.parent_id) {
-        (repliesMap[c.parent_id] = repliesMap[c.parent_id] || []).push(c);
+      if (c.parent_id && idSet[c.parent_id]) {
+        (childrenMap[c.parent_id] = childrenMap[c.parent_id] || []).push(c);
       } else {
         tops.push(c);
       }
@@ -461,6 +464,17 @@
 
     var floorOf = {};
     comments.forEach(function (c, i) { floorOf[c.id] = i + 1; });
+
+    function renderThread(c, isReply) {
+      var html = renderOneComment(c, floorOf[c.id], isReply);
+      var children = childrenMap[c.id] || [];
+      if (children.length) {
+        html += '<div class="ech0-cmt-replies">';
+        children.forEach(function (child) { html += renderThread(child, true); });
+        html += '</div>';
+      }
+      return html;
+    }
 
     html += '<div class="ech0-cmt-board">';
     html += '<div class="ech0-cmt-head">' +
@@ -496,17 +510,7 @@
     if (!tops.length) {
       html += '<p class="ech0-hint">还没有评论，来说两句吧。</p>';
     } else {
-      tops.forEach(function (c) {
-        html += renderOneComment(c, floorOf[c.id], false);
-        var replies = repliesMap[c.id] || [];
-        if (replies.length) {
-          html += '<div class="ech0-cmt-replies">';
-          replies.forEach(function (r) {
-            html += renderOneComment(r, floorOf[r.id], true);
-          });
-          html += '</div>';
-        }
-      });
+      tops.forEach(function (c) { html += renderThread(c, false); });
     }
     html += '</div></div>';
 
@@ -522,17 +526,14 @@
     var verified = c.source === 'system'
       ? '<span class="ech0-cmt-badge" title="站内用户">✓</span>' : '';
     var hot = c.hot ? '<span class="ech0-cmt-hot">Hot</span>' : '';
-    var replyRef = '';
-    if (isReply && c.parent_id) {
-      replyRef = '<button type="button" class="ech0-cmt-toreply" disabled>回复</button>';
-    }
+    // 旧版给回复渲染了一个 disabled 的 .ech0-cmt-toreply 按钮（无样式、不可用），已删除
     return '<div class="ech0-cmt-item' + (isReply ? ' is-reply' : '') + '">' +
       '<div class="ech0-cmt-meta">' +
         '<span class="ech0-cmt-floor">#' + floor + '</span>' +
         author + verified +
         '<span class="ech0-cmt-dot">·</span>' +
         '<span class="ech0-cmt-time">' + fmtTime(c.created_at) + '</span>' +
-        hot + replyRef +
+        hot +
       '</div>' +
       '<div class="ech0-cmt-content">' + renderCommentText(c.content) + '</div>' +
       '</div>';
@@ -547,7 +548,6 @@
     var tip = section.querySelector('.ech0-cmt-tip');
     var contentEl = form.querySelector('textarea[name="content"]');
     var minMs = meta.min_submit_ms || 2000;
-    var tokenAt = Date.now();
     var ready = false;
 
     // 表单令牌有最短提交间隔，到点前禁用提交按钮（与 ech0 的 2 秒一致）
@@ -862,14 +862,14 @@
     controls.innerHTML =
       '<button type="button" class="ech0-btn ech0-play" aria-label="播放">' + ICON.play + '</button>' +
       '<input type="range" class="ech0-seek" min="0" max="1000" step="1" value="0" aria-label="播放进度">' +
-      '<span class="ech0-time">0:00 / 0:00</span>' +
+      '<span class="ech0-duration">0:00 / 0:00</span>' +
       '<button type="button" class="ech0-btn ech0-mute" aria-label="静音">' + ICON.volume + '</button>' +
       (isVideo ? '<button type="button" class="ech0-btn ech0-full" aria-label="全屏">' + ICON.full + '</button>' : '');
     playerEl.appendChild(controls);
 
     var playBtn = controls.querySelector('.ech0-play');
     var seek = controls.querySelector('.ech0-seek');
-    var timeEl = controls.querySelector('.ech0-time');
+    var timeEl = controls.querySelector('.ech0-duration');
     var muteBtn = controls.querySelector('.ech0-mute');
     var fullBtn = controls.querySelector('.ech0-full');
     var seeking = false;
@@ -917,9 +917,12 @@
       setTime();
       setProgress();
     });
-    ['pointerup', 'pointercancel', 'blur'].forEach(function (evt) {
-      seek.addEventListener(evt, function () { seeking = false; });
-    });
+    // pointerup 必须挂在 window 上：鼠标/手指拖出滑块范围后松开，seek 自身收不到事件，
+    // 否则 seeking 会一直为 true，进度条停止跟随播放更新
+    function endSeeking() { seeking = false; }
+    seek.addEventListener('blur', endSeeking);
+    window.addEventListener('pointerup', endSeeking);
+    window.addEventListener('pointercancel', endSeeking);
 
     muteBtn.addEventListener('click', function () {
       mediaEl.muted = !mediaEl.muted;

@@ -1,8 +1,13 @@
+{{- /*
+  友链卡片短代码（配套 assets/css/extended/friend.css）
+  用法：{{< friend name="xxx" url="https://..." logo="/..." word="一句话" >}}
+  注意：属性值统一加引号并转义，避免名称/URL 带空格或特殊字符时破坏 HTML。
+*/ -}}
 {{- if .IsNamedParams -}}
-<a target="_blank" href={{ .Get "url" }} title={{ .Get "name" }} class="friendurl">
+<a target="_blank" rel="noopener" href="{{ .Get "url" }}" title="{{ .Get "name" }}" class="friendurl">
   <div class="frienddiv">
     <div class="frienddivleft">
-      <img class="myfriend" src={{ .Get "logo" }} />
+      <img class="myfriend" src="{{ .Get "logo" }}" alt="{{ .Get "name" }}" loading="lazy" />
     </div>
     <div class="frienddivright">
       <div class="friendname">{{- .Get "name" -}}</div>

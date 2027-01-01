@@ -1,19 +1,27 @@
+/* ==========================================================================
+   站点基础正文样式（PaperMod assets/css/extended/blank.css 覆盖）
+   --------------------------------------------------------------------------
+   内容分区：
+     1. 列表页回到顶部按钮移动端位置
+     2. 正文图片排版（居中 / 多图分栏 / 相册容器）
+     3. 正文文字排版（首行缩进 / 列表缩进 / 表格）
+     4. 链接 hover
+     5. 首页 logo 呼吸动画 + 无障碍降级
+     6. Mermaid 图容器
+   维护约定：只写真正全局生效的规则时也请尽量限定在 .post-content / .fullscreen
+   下，避免影响主题组件与第三方组件（如 Twikoo、MBTI）。所有新增规则请注明用途。
+   ========================================================================== */
+
+/* 1. 列表页（/posts/ 等）≤900px 时让回顶按钮保持原位；
+      主题 zmedia.css 默认会 translateY(-5rem) 让位，站点用右下角按钮组统一排布，故覆盖 */
 @media screen and (max-width: 900px) {
     .list .top-link {
         transform: translateY(0rem);
     }
 }
 
-/* 主题切换按钮与右下角按钮组样式已迁到 theme-toggle.css
-   （.logo-switches 不再承担浮动定位，恢复主题原生的 header 内布局） */
-
-.lang-switch {
-    visibility: hidden;
-}
-
-/* [美化排查 2026-11-06] 删除死代码：@keyframes breathe。
-   原为旧版主题切换按钮（.logo-switches 浮动期）的呼吸动画，
-   按钮组已迁到 theme-toggle.css 的 --corner-* 方案后无任何使用方。 */
+/* 主题切换按钮与右下角按钮组样式在 theme-toggle.css；
+   旧版 .lang-switch 规则（主题无此类名）已删除 */
 
 /* 图片居中 */
 .post-content img {
@@ -38,15 +46,16 @@
 .post-content p {
     text-indent: 2rem;
 }
-.post-content ul, ol, dl {
+/* 仅正文内的列表缩进（旧版 ol/dl 是全局选择器，会波及分页、Twikoo 等） */
+.post-content ul, .post-content ol, .post-content dl {
     margin-left: 2rem;
 }
 
-/* GitHub 样式的表格 */
-table {
+/* GitHub 样式的表格（仅正文内；旧版 table 全局选择器会影响第三方组件） */
+.post-content table {
     table-layout: fixed;
     margin: auto;
-    }
+}
 .post-content table tr {
     border: 1px solid #979da3 !important;
 }
